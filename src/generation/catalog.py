@@ -56,10 +56,13 @@ _GENERIC = DemandProfile()
 
 _STREETS = ("Ленина", "Мира", "Пушкина", "Некрасова", "Гагарина",
             "Советская", "Садовая", "Парковая", "Заводская", "Центральная", "Луговая", "Светланская")
+
 _SURNAMES = ("Кузьмин", "Иванов", "Петров", "Сидоров", "Смирнов", "Попов", "Морозов", "Горняк", "Брекоткин")
 _NAMES = ("Николай", "Пётр", "Сергей", "Алексей", "Дмитрий", "Андрей", "Илья", "Иван")
 _PATRONYMICS = ("Викторович", "Сергеевич", "Иванович", "Алексеевич", "Петрович", "Ильич", "Максимович")
 
+_COMPANY_TYPES = ("OOO", "АО")
+_COMPANIES = ("Тмыв", "СПС", "Горняк", "Мятный карась", "СОВИней", "Урал Газ", "Педант", "Колонтай")
 
 @dataclass(frozen=True, slots=True)
 class _Template:
@@ -142,7 +145,7 @@ class CityCatalog:
         for t in self._templates:
             for _ in range(per_city):
                 corporate = self._rng.random() < t.profile.corporate_share
-                name = (f"ООО «{self._rng.choice(_STREETS)}»" if corporate
+                name = (f"{self._rng.choice(_COMPANY_TYPES)} «{self._rng.choice(_COMPANIES)}»" if corporate
                         else f"{self._rng.choice(_SURNAMES)} {self._rng.choice(_NAMES)}")
                 result.append(User(
                     user_id=next(self._user_ids),
