@@ -1,0 +1,62 @@
+import enum
+from dataclasses import dataclass
+from datetime import datetime
+
+
+@dataclass(frozen=True, slots=True)
+class User:
+    user_id: int
+    name: str
+    phone: str
+    is_corporate: bool
+
+
+class TravelTypeName(enum.StrEnum):
+    ON_FOOT = "Пеший"
+    BICYCLE = "Велосипед"
+    E_BIKE = "Электробайк"
+    MOTORCYCLE = "Мотоцикл"
+    CAR = "Автомобиль"
+    VAN = "Грузовик"
+
+
+class TravelType:
+    travel_type_id: int
+    name: TravelTypeName
+    price: float  # Руб/км
+    max_distance: int  # km
+    max_weight: float  # kg
+
+
+@dataclass(frozen=True, slots=True)
+class Courier:
+    courier_id: int
+    surname: str
+    name: str
+    patronymic: str
+
+    travel_type_id: int
+
+
+@dataclass(frozen=True, slots=True)
+class Address:
+    address_id: int
+    city: str
+    street: str
+    house: bool
+
+
+class StatusName(enum.StrEnum):
+    CREATED = "Создан"
+    ASSIGNED = "Назначен курьеру"
+    ON_ROUTE = "Принят в доставку"
+    DELIVERED = "Доставлен"
+    CANCELED_BY_USER = "Отменен клиентом"
+    CANCELED_BY_SERVICE = "Отменен сервисом"
+
+
+@dataclass(frozen=True, slots=True)
+class Status:
+    status_id: int
+    name: StatusName
+    final: bool
