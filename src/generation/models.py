@@ -43,7 +43,7 @@ class Address:
     address_id: int
     city: str
     street: str
-    house: bool
+    house: str
 
 
 class StatusName(enum.StrEnum):
