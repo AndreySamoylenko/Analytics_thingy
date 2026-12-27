@@ -8,7 +8,7 @@ class User:
     user_id: int
     name: str
     phone: str
-    is_corporate: bool
+    corporate: bool
 
 
 class TravelTypeName(enum.StrEnum):

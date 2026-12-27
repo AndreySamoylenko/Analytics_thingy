@@ -147,7 +147,7 @@ class CityCatalog:
                 result.append(User(
                     user_id=next(self._user_ids),
                     name=name,
-                    phone_number=f"+7{self._rng.randint(9_000_000_000, 9_999_999_999)}",
+                    phone=f"+7{self._rng.randint(9_000_000_000, 9_999_999_999)}",
                     corporate=corporate,
                 ))
         return result
