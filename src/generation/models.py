@@ -61,3 +61,22 @@ class Status:
     status_id: int
     name: StatusName
     final: bool
+
+@dataclass(frozen=True, slots=True)
+class Order:
+    order_id: int
+    sender_id: int
+    receiver_id: int
+    courier_id: int
+    address_from_id: int
+    address_to_id: int
+    status_id: int
+    creation_time: datetime
+    assignation_time: datetime | None
+    picking_up_time: datetime | None
+    delivery_time: datetime | None
+    finalising_time: datetime | None
+    last_update_time: datetime
+    price: float
+    distance: float
+    rating: float
