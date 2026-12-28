@@ -64,6 +64,7 @@ _PATRONYMICS = ("Викторович", "Сергеевич", "Иванович"
 _COMPANY_TYPES = ("OOO", "АО")
 _COMPANIES = ("Тмыв", "СПС", "Горняк", "Мятный карась", "СОВИней", "Урал Газ", "Педант", "Колонтай")
 
+
 @dataclass(frozen=True, slots=True)
 class _Template:
     city: str

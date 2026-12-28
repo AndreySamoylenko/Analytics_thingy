@@ -8,8 +8,9 @@ from generation.catalog import DemandProfile
 
 
 def _clamp(value: float, low: float, high: float) -> float:
-    #темка чтобы держать в диапазоне
+    # темка чтобы держать в диапазоне
     return max(low, min(high, value))
+
 
 @dataclasses(frozen=True, slots=True)
 class OrderContext:
@@ -19,29 +20,33 @@ class OrderContext:
     is_corporate: bool
     distance_km: float = 0.0
 
+
 class MetricSampler(ABC):
     """Абстрактный для сэмплеров"""
+
     @abstractmethod
     def sample(self, ctx: OrderContext, profile: DemandProfile, rng: random.Random) -> float:
         pass
 
+
 class DistanceSampler(MetricSampler):
     """Генератор асстояния для заказов"""
 
-    def __init__(self, min_km: float=1.0, max_km: float = 25.0) -> None:
+    def __init__(self, min_km: float = 1.0, max_km: float = 25.0) -> None:
         self.min_km = min_km
         self.max_km = max_km
 
     def sample(self, ctx: OrderContext, profile: DemandProfile, rng: random.Random) -> float:
         raw_distance = rng.lognormvariate(1.0, 0.75)
-        return round(_clamp(raw_distance, self.min_km,self.max_km), 2)
+        return round(_clamp(raw_distance, self.min_km, self.max_km), 2)
 
-class RatingSampler(MetricSampler):
-    """Генератор оценок заказов"""
 
-    def sample(self, ctx: OrderContext, profile: DemandProfile, rng: random.Random) -> float:
-        raw_rating = profile.rating_mean + rng.gauss(0.0, 0.6)  #мб надо менять на бета-распределение
-        return round(_clamp(raw_rating, 1.0, 5.0), 1)
+# class RatingSampler(MetricSampler):
+# """Генератор оценок заказов"""
+
+# def sample(self, ctx: OrderContext, profile: DemandProfile, rng: random.Random) -> float:
+#   raw_rating = profile.rating_mean + rng.gauss(0.0, 0.6)  #мб надо менять на бета-распределение
+#  return round(_clamp(raw_rating, 1.0, 5.0), 1)
 
 class CancellationSampler(MetricSampler):
     """Генератор фактов отмены заказа"""
@@ -56,16 +61,17 @@ class CancellationSampler(MetricSampler):
 
         return 1 if rng.random() < cancel_prob else 0.0
 
+
 class DeliveryTimeSampler(MetricSampler):
     """Генератор времени доставки"""
 
     _SPEED: dict[int, float] = {
-        1: 5.0, #Пеший
-        2: 12.0, #вело
-        3: 20.0, #электробайк
-        4: 40.0, #мотоцикл
-        5: 45.0, #авто
-        6: 35.0, #грузовик
+        1: 5.0,  # Пеший
+        2: 12.0,  # вело
+        3: 20.0,  # электробайк
+        4: 40.0,  # мотоцикл
+        5: 45.0,  # авто
+        6: 35.0,  # грузовик
     }
 
     def sample(self, ctx: OrderContext, profile: DemandProfile, rng: random.Random) -> float:
@@ -75,6 +81,7 @@ class DeliveryTimeSampler(MetricSampler):
         noise = rng.gauss(0.0, 5.0)
         total = (time_hours * 60) + noise
         return round(_clamp(total, 5.0, 180.0), 1)
+
 
 class PriceSampler(MetricSampler):
     """Генератор цены"""

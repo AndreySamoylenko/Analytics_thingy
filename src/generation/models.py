@@ -62,6 +62,7 @@ class Status:
     name: StatusName
     final: bool
 
+
 @dataclass(frozen=True, slots=True)
 class Order:
     order_id: int
@@ -79,4 +80,4 @@ class Order:
     last_update_time: datetime
     price: float
     distance: float
-    rating: float
+    rating: float | None
