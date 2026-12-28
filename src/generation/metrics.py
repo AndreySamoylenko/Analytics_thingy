@@ -4,11 +4,11 @@ from datetime import datetime
 from multiprocessing import context
 from random import random
 
-from generation.catalog import DemandProfile
+from catalog import DemandProfile
 
 
 def _clamp(value: float, low: float, high: float) -> float:
-    # темка чтобы держать в диапазоне
+    # function that constrains value betveen two borders
     return max(low, min(high, value))
 
 
@@ -22,7 +22,7 @@ class OrderContext:
 
 
 class MetricSampler(ABC):
-    """Абстрактный для сэмплеров"""
+    """Абстрактный класс для сэмплеров"""
 
     @abstractmethod
     def sample(self, ctx: OrderContext, profile: DemandProfile, rng: random.Random) -> float:
@@ -30,7 +30,7 @@ class MetricSampler(ABC):
 
 
 class DistanceSampler(MetricSampler):
-    """Генератор асстояния для заказов"""
+    """Генератор расстояния для заказов"""
 
     def __init__(self, min_km: float = 1.0, max_km: float = 25.0) -> None:
         self.min_km = min_km
@@ -59,14 +59,14 @@ class CancellationSampler(MetricSampler):
         if profile.intensity(ctx.hour_of_day) > 1.8:
             cancel_prob *= 1.2
 
-        return 1 if rng.random() < cancel_prob else 0.0
+        return 1.0 if rng.random() < cancel_prob else 0.0
 
 
 class DeliveryTimeSampler(MetricSampler):
     """Генератор времени доставки"""
 
     _SPEED: dict[int, float] = {
-        1: 5.0,  # Пеший
+        1: 5.0,  # пеший
         2: 12.0,  # вело
         3: 20.0,  # электробайк
         4: 40.0,  # мотоцикл
