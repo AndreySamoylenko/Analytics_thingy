@@ -17,6 +17,7 @@ class OrderContext:
     hour_of_day: int
     travel_type_id: int
     is_corporate: bool
+    distance_km: float = 0.0
 
 class MetricSampler(ABC):
     """Абстрактный для сэмплеров"""
@@ -74,3 +75,19 @@ class DeliveryTimeSampler(MetricSampler):
         noise = rng.gauss(0.0, 5.0)
         total = (time_hours * 60) + noise
         return round(_clamp(total, 5.0, 180.0), 1)
+
+class PriceSampler(MetricSampler):
+    """Генератор цены"""
+    _BASE_RATES: dict[int, float] = {
+        1: 150.0, 2: 200.0, 3: 250.0, 4: 300.0, 5: 350.0, 6: 500.0,
+    }
+    _PER_KM: dict[int, float] = {
+        1: 30.0, 2: 25.0, 3: 20.0, 4: 35.0, 5: 40.0, 6: 60.0,
+    }
+
+    def sample(self, ctx: OrderContext, profile: DemandProfile, rng: random.Random) -> float:
+        base = self._BASE_RATES.get(ctx.travel_type_id, 200.0)
+        per_km = self._PER_KM.get(ctx.travel_type_id, 30.0)
+        raw = base + per_km * ctx.distance_km
+        raw += rng.gauss(0.0, 15.0)  # шум ±15 руб
+        return round(_clamp(raw, 50.0, 5000.0), 2)
