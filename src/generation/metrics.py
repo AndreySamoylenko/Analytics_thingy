@@ -77,7 +77,7 @@ class DeliveryTimeSampler(MetricSampler):
     def sample(self, ctx: OrderContext, profile: DemandProfile, rng: random.Random) -> float:
         speed = self._SPEED.get(ctx.travel_type_id, 20.0)
         traffic_factor = 1.0 + max(0.0, (profile.intensity(ctx.hour_of_day) - 1.0) * 0.4)
-        time_hours = (1.0 / speed) * traffic_factor
+        time_hours = (ctx.distance_km / speed) * traffic_factor
         noise = rng.gauss(0.0, 5.0)
         total = (time_hours * 60) + noise
         return round(_clamp(total, 5.0, 180.0), 1)
