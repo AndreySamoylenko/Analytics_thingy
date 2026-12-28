@@ -104,6 +104,7 @@ class CityCatalog:
         self._courier_ids = count(1)
         self._user_ids = count(1)
         self._couriers_by_city: dict[str, list[Courier]] = {}
+        self._users_by_city: dict[str, list[User]] = {}
 
     @staticmethod
     def _resolve(city: str) -> _Template:
@@ -143,16 +144,21 @@ class CityCatalog:
     def users(self, per_city: int = 500) -> list[User]:
         result = []
         for t in self._templates:
+            city_users = []
             for _ in range(per_city):
                 corporate = self._rng.random() < t.profile.corporate_share
                 name = (f"{self._rng.choice(_COMPANY_TYPES)} «{self._rng.choice(_COMPANIES)}»" if corporate
                         else f"{self._rng.choice(_SURNAMES)} {self._rng.choice(_NAMES)}")
-                result.append(User(
+                user = User(
                     user_id=next(self._user_ids),
                     name=name,
                     phone=f"+7{self._rng.randint(9_000_000_000, 9_999_999_999)}",
                     corporate=corporate,
-                ))
+                    city=t.city,
+                )
+                city_users.append(user)
+                result.append(user)
+            self._users_by_city[t.city] = city_users
         return result
 
     def profile_for(self, city: str) -> DemandProfile:
@@ -161,3 +167,6 @@ class CityCatalog:
     def couriers_in(self, city: str) -> list[Courier]:
         """Курьеры города: заказ нельзя назначить на курьера из другого города."""
         return self._couriers_by_city[city]
+
+    def users_in(self, city: str) -> list[User]:
+        return self._users_by_city[city]

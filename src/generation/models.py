@@ -9,6 +9,7 @@ class User:
     name: str
     phone: str
     corporate: bool
+    city: str
 
 
 class TravelTypeName(enum.StrEnum):
