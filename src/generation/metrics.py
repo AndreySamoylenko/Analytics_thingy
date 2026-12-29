@@ -1,10 +1,11 @@
-import dataclasses
-from abc import abstractmethod, ABC
-from datetime import datetime
-from multiprocessing import context
-from random import random
+from __future__ import annotations
 
-from catalog import DemandProfile
+import random
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from datetime import datetime
+
+from .catalog import DemandProfile
 
 
 def _clamp(value: float, low: float, high: float) -> float:
@@ -12,7 +13,7 @@ def _clamp(value: float, low: float, high: float) -> float:
     return max(low, min(high, value))
 
 
-@dataclasses(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True)
 class OrderContext:
     created_at: datetime
     hour_of_day: int

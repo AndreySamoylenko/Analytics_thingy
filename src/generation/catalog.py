@@ -13,7 +13,7 @@ import random
 from dataclasses import dataclass, field
 from itertools import count
 
-from models import Address, Courier, User
+from .models import Address, Courier, User
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,6 +97,10 @@ _TEMPLATES: dict[str, _Template] = {
 
 class CityCatalog:
     """Фабрика адресов, курьеров и клиентов по списку городов из конфигурации."""
+
+    @property
+    def cities(self) -> list[str]:
+        return [t.city for t in self._templates]
 
     def __init__(self, cities: list[str], seed: int = 0) -> None:
         self._templates = [self._resolve(city) for city in cities]
