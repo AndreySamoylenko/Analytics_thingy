@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, field
+from datetime import datetime
 from itertools import count
 
 from .models import Address, Courier, User
@@ -22,32 +23,43 @@ class DemandProfile:
 
     orders_per_hour_base: float = 20.0
 
+    # суточное
     main_peak: int = 18
     secondary_peak: int = 10
-
     amplitude: float = 1.0
+
+    # годовой
+    annual_amplitude: float = 0.15
+    peak_day: int = 196              # пик спроса в году
+
+    # долгосрочный тренд
+    annual_growth: float = 0.0
 
     corporate_share: float = 0.15
     cancel_prob: float = 0.07
     rating_mean: float = 4.6
 
-    # travel_type_id -> доля курьеров
     travel_mix: dict[int, float] = field(
         default_factory=lambda: {
-            1: 0.3,  # пеший
-            2: 0.05,  # вело
-            3: 0.15,  # электро
-            4: 0.05,  # мотоцикл
-            5: 0.4,  # машина
-            6: 0.05  # грузовик
+            1: 0.3, 2: 0.05, 3: 0.15, 4: 0.05, 5: 0.4, 6: 0.05,
         }
     )
 
-    def intensity(self, hour: int) -> float:
-        """Множитель спроса для часа суток (1.0 вне пиков)."""
-        result = (1.0 * (math.cos(2 * math.pi * (hour - self.main_peak) / 24) + 1) +  # вечерний пик
-                  0.4 * (math.cos(4 * math.pi * (hour - self.secondary_peak) / 24) + 1))  # утренний пик
-        return result * self.amplitude
+    def intensity(self, at: datetime) -> float:
+        """Множитель спроса: суточная × годовая сезонность × тренд"""
+        hour = at.hour + at.minute / 60.0 + at.second / 3600.0
+        diurnal = (
+            1.0 * (math.cos(2 * math.pi * (hour - self.main_peak) / 24) + 1) +
+            0.4 * (math.cos(4 * math.pi * (hour - self.secondary_peak) / 24) + 1)
+        )
+
+        day_of_year = float(at.timetuple().tm_yday)
+        annual = 1.0 + self.annual_amplitude * math.cos(
+            2 * math.pi * (day_of_year - self.peak_day) / 365.25
+        )
+        trend = 1.0 + self.annual_growth * (day_of_year / 365.25)
+
+        return diurnal * annual * trend * self.amplitude
 
 
 # ------------------------------------------------------------------------------
